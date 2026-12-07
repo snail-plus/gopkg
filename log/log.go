@@ -100,6 +100,7 @@ func newLogger(opts *Options) *zapLogger {
 	encoderConfig.EncodeDuration = func(d time.Duration, enc zapcore.PrimitiveArrayEncoder) {
 		enc.AppendFloat64(float64(d) / float64(time.Millisecond))
 	}
+
 	// when output to local path, with color is forbidden
 	if opts.Format == "console" && opts.EnableColor {
 		encoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
@@ -126,6 +127,9 @@ func newLogger(opts *Options) *zapLogger {
 			zapcore.AddSync(dailyWriter),
 			zap.NewAtomicLevelAt(zapLevel)))
 	} else {
+		if opts.Format == "" {
+			opts.Format = "console"
+		}
 		// 创建构建 zap.Logger 需要的配置
 		cfg := &zap.Config{
 			// 是否在日志中显示调用日志所在的文件和行号，例如：`"caller":"onex/onex.go:75"`
